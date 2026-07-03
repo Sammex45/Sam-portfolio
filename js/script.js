@@ -1,0 +1,148 @@
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- Mobile nav ---------- */
+  const navToggle = document.getElementById("navToggle");
+  const siteNav = document.getElementById("siteNav");
+
+  navToggle.addEventListener("click", () => {
+    const isOpen = siteNav.classList.toggle("open");
+    navToggle.setAttribute("aria-expanded", isOpen);
+  });
+
+  siteNav.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => {
+      siteNav.classList.remove("open");
+      navToggle.setAttribute("aria-expanded", "false");
+    });
+  });
+
+  /* ---------- Page fade-in ---------- */
+  requestAnimationFrame(() => document.body.classList.add("page-ready"));
+
+  /* ---------- Hero typewriter sequence ---------- */
+  const NAME_TEXT = "Hi, I'm Samuel Emediong Thomas.";
+  const LEDE_TEXT =
+    "I'm a Technical Writer who turns complex systems into documentation people actually want to read: API references, developer guides, UX documentation, and docs-as-code builds for remote teams.";
+
+  const nameEl = document.getElementById("typewriterName");
+  const ledeEl = document.getElementById("typewriterLede");
+  const nameCaret = document.getElementById("nameCaret");
+  const ledeCaret = document.getElementById("ledeCaret");
+
+  function typewrite(el, text, speed) {
+    return new Promise((resolve) => {
+      if (reducedMotion) {
+        el.textContent = text;
+        resolve();
+        return;
+      }
+      let i = 0;
+      el.textContent = "";
+      (function step() {
+        if (i <= text.length) {
+          el.textContent = text.slice(0, i);
+          i++;
+          setTimeout(step, speed);
+        } else {
+          resolve();
+        }
+      })();
+    });
+  }
+
+  function revealStage(el, delay) {
+    setTimeout(() => el && el.classList.add("stage-in"), delay);
+  }
+
+  const stageEyebrow = document.getElementById("stageEyebrow");
+  const stageActions = document.getElementById("stageActions");
+  const stageMeta = document.getElementById("stageMeta");
+  const stagePhoto = document.getElementById("stagePhoto");
+
+  revealStage(stageEyebrow, 0);
+  revealStage(stagePhoto, 250);
+
+  (async function runHeroIntro() {
+    await typewrite(nameEl, NAME_TEXT, 38);
+    nameCaret.classList.add("caret-hide");
+    ledeCaret.classList.remove("caret-hide");
+    await typewrite(ledeEl, LEDE_TEXT, 10);
+    ledeCaret.classList.add("caret-hide");
+    revealStage(stageActions, 150);
+    revealStage(stageMeta, 300);
+  })();
+
+  /* ---------- Scroll reveal ---------- */
+  function prepReveal(selector, direction) {
+    document.querySelectorAll(selector).forEach((el, i) => {
+      el.classList.add("reveal", `reveal-${direction}`);
+      el.style.transitionDelay = `${Math.min(i % 6, 5) * 0.08}s`;
+    });
+  }
+
+  prepReveal(".section-title", "up");
+  prepReveal(".section-intro", "up");
+  prepReveal(".about-copy", "left");
+  prepReveal(".skills-list", "right");
+  prepReveal(".more-grid > div", "up");
+  prepReveal(".contact-inner > *", "up");
+
+  document.querySelectorAll(".timeline-item").forEach((el, i) => {
+    el.classList.add("reveal", i % 2 === 0 ? "reveal-left" : "reveal-right");
+  });
+
+  document.querySelectorAll(".work-group").forEach((group) => {
+    group.querySelectorAll(".card").forEach((card, i) => {
+      card.classList.add("reveal", "reveal-up");
+      card.style.transitionDelay = `${(i % 3) * 0.1}s`;
+    });
+  });
+
+  document.querySelectorAll("#audits .card-grid .card, #certifications .card-grid .card").forEach((card, i) => {
+    card.classList.add("reveal", "reveal-up");
+    card.style.transitionDelay = `${(i % 3) * 0.1}s`;
+  });
+
+  if (reducedMotion) {
+    document.querySelectorAll(".reveal").forEach((el) => el.classList.add("is-visible"));
+  } else {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.15, rootMargin: "0px 0px -60px 0px" }
+    );
+    document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+  }
+
+  /* ---------- Active nav link on scroll ---------- */
+  const navLinks = Array.from(siteNav.querySelectorAll("a[href^='#']"));
+  const sections = navLinks
+    .map((link) => document.querySelector(link.getAttribute("href")))
+    .filter(Boolean);
+
+  if (sections.length && "IntersectionObserver" in window) {
+    const navObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const link = navLinks.find((a) => a.getAttribute("href") === `#${entry.target.id}`);
+          if (!link) return;
+          if (entry.isIntersecting) {
+            navLinks.forEach((a) => a.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      },
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    sections.forEach((section) => navObserver.observe(section));
+  }
+});
