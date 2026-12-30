@@ -23,9 +23,9 @@ document.addEventListener("DOMContentLoaded", () => {
   requestAnimationFrame(() => document.body.classList.add("page-ready"));
 
   /* ---------- Hero typewriter sequence ---------- */
-  const NAME_TEXT = "Hi, I'm Samuel Emediong Thomas.";
+  const NAME_TEXT = "Hi, I'm Samuel Thomas.";
   const LEDE_TEXT =
-    "I'm a Technical Writer who turns complex systems into documentation people actually want to read: API references, developer guides, UX documentation, and docs-as-code builds for remote teams.";
+    "I'm a software developer focused on cloud and DevOps. I build, document, and explain technology through practical tutorials and developer-focused writing.";
 
   const nameEl = document.getElementById("typewriterName");
   const ledeEl = document.getElementById("typewriterLede");
