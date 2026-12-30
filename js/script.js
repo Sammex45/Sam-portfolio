@@ -25,7 +25,7 @@ document.addEventListener("DOMContentLoaded", () => {
   /* ---------- Hero typewriter sequence ---------- */
   const NAME_TEXT = "Hi, I'm Samuel Thomas.";
   const LEDE_TEXT =
-    "I'm a software developer focused on cloud and DevOps. I build, document, and explain technology through practical tutorials and developer-focused writing.";
+    "I'm a technical writer and software engineer focused on cloud and DevOps. Through DevRel and developer education, I turn complex tools into practical documentation, tutorials, and clear guidance.";
 
   const nameEl = document.getElementById("typewriterName");
   const ledeEl = document.getElementById("typewriterLede");
@@ -101,6 +101,37 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  document.querySelectorAll("#community .community-card").forEach((card, i) => {
+    card.classList.add("reveal", "reveal-up");
+    card.style.transitionDelay = `${(i % 3) * 0.1}s`;
+  });
+
+  const communityLightbox = document.getElementById("communityLightbox");
+  const communityLightboxImage = document.getElementById("communityLightboxImage");
+  const communityLightboxCaption = document.getElementById("communityLightboxCaption");
+  const communityLightboxOpen = document.getElementById("communityLightboxOpen");
+  const communityLightboxClose = document.getElementById("communityLightboxClose");
+
+  document.querySelectorAll(".community-image-trigger").forEach((button) => {
+    button.addEventListener("click", () => {
+      const image = button.querySelector("img");
+      const imageUrl = image.currentSrc || image.src;
+      communityLightboxImage.src = imageUrl;
+      communityLightboxImage.alt = image.alt;
+      communityLightboxCaption.textContent = image.alt;
+      communityLightboxOpen.href = imageUrl;
+      communityLightbox.showModal();
+    });
+  });
+
+  communityLightboxClose.addEventListener("click", () => communityLightbox.close());
+  communityLightbox.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") communityLightbox.close();
+  });
+  communityLightbox.addEventListener("click", (event) => {
+    if (event.target === communityLightbox) communityLightbox.close();
+  });
+
   document.querySelectorAll("#audits .card-grid .card, #certifications .card-grid .card").forEach((card, i) => {
     card.classList.add("reveal", "reveal-up");
     card.style.transitionDelay = `${(i % 3) * 0.1}s`;
@@ -114,6 +145,21 @@ document.addEventListener("DOMContentLoaded", () => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             entry.target.classList.add("is-visible");
+            if (entry.target.matches(".skills-list") && !reducedMotion && window.gsap) {
+              window.gsap.fromTo(
+                entry.target.querySelectorAll("li"),
+                { opacity: 0, y: 18, scale: 0.88 },
+                {
+                  opacity: 1,
+                  y: 0,
+                  scale: 1,
+                  duration: 0.65,
+                  stagger: 0.07,
+                  ease: "back.out(1.6)",
+                  clearProps: "transform,opacity"
+                }
+              );
+            }
             io.unobserve(entry.target);
           }
         });
